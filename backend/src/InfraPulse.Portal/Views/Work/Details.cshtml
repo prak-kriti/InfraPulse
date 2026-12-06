@@ -1,0 +1,115 @@
+@model WorkerAssignmentDetailDto
+@{
+    var a = Model;
+    ViewData["Title"] = a.ComplaintNumber;
+    var hasAfter = a.Photos.Any(p => p.Kind == PhotoKind.After);
+    var canEvidence = a.Status is AssignmentStatus.Accepted or AssignmentStatus.InProgress;
+    var canLog = a.Status is AssignmentStatus.Accepted or AssignmentStatus.InProgress or AssignmentStatus.Submitted;
+}
+<p class="no-print"><a asp-action="Index">&larr; My assignments</a></p>
+<h1>@a.ComplaintNumber — @a.Title</h1>
+<p>
+    <span class="badge @(a.Status == AssignmentStatus.Pending ? "b-warn" : "b-info")">Assignment: @Display.Label(a.Status)</span>
+    <span class="badge @Display.StatusClass(a.ComplaintStatus)">Complaint: @Display.Label(a.ComplaintStatus)</span>
+    @if (a.Priority is not null) { <span class="badge @Display.PriorityClass(a.Priority)">@a.Priority priority</span> }
+    @if (a.IsOverdue) { <span class="badge b-danger">Overdue</span> }
+</p>
+
+<div class="grid">
+    <section class="card">
+        <h2>The job</h2>
+        <dl class="dl">
+            <dt>Category</dt><dd>@a.Category</dd>
+            <dt>Ward</dt><dd>@a.Ward</dd>
+            <dt>Location</dt><dd>@a.Latitude.ToString("F5"), @a.Longitude.ToString("F5")@(a.AddressText is null ? "" : $" — {a.AddressText}")
+                <br /><a href="https://www.openstreetmap.org/?mlat=@a.Latitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture)&amp;mlon=@a.Longitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture)#map=18/@a.Latitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture)/@a.Longitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture)" target="_blank" rel="noopener noreferrer">Open location in OpenStreetMap</a></dd>
+            <dt>Assigned</dt><dd>@Display.Date(a.AssignedAt)</dd>
+            <dt>Due</dt><dd>@Display.Date(a.DueAt)</dd>
+            @if (a.ReturnCount > 0) { <dt>Returned</dt><dd>@a.ReturnCount time(s) for rework</dd> }
+        </dl>
+        <h3>Description</h3>
+        <p class="pre">@a.Description</p>
+        @if (a.OfficerNote is not null) { <p><strong>Officer's note:</strong> @a.OfficerNote</p> }
+        @if (a.ReviewNote is not null) { <div class="alert alert-error"><strong>Returned for rework:</strong> @a.ReviewNote</div> }
+    </section>
+
+    <section class="card no-print">
+        <h2>Actions</h2>
+        @switch (a.Status)
+        {
+            case AssignmentStatus.Pending:
+                <form method="post" asp-action="Accept" asp-route-id="@a.AssignmentId" class="stack">
+                    <button class="btn" type="submit">Accept assignment</button>
+                </form>
+                <form method="post" asp-action="Decline" asp-route-id="@a.AssignmentId" class="stack">
+                    <label>Reason for declining <input name="reason" required minlength="5" maxlength="500" /></label>
+                    <button class="btn btn-danger" type="submit">Decline</button>
+                </form>
+                break;
+            case AssignmentStatus.Accepted:
+                <form method="post" asp-action="Start" asp-route-id="@a.AssignmentId" class="stack">
+                    <p class="muted">Upload a <strong>Before</strong> photo when you arrive, then start work.</p>
+                    <button class="btn" type="submit">Start work</button>
+                </form>
+                break;
+            case AssignmentStatus.InProgress:
+                <form method="post" asp-action="Submit" asp-route-id="@a.AssignmentId" class="stack">
+                    @if (!hasAfter) { <p class="danger">Upload at least one <strong>After</strong> photo before submitting.</p> }
+                    <label>Completion note (optional) <input name="note" maxlength="1000" /></label>
+                    <button class="btn" type="submit" disabled="@(!hasAfter)">Submit for review</button>
+                </form>
+                break;
+            case AssignmentStatus.Submitted:
+                <p class="muted">Submitted — waiting for the officer's review.</p>
+                break;
+            default:
+                <p class="muted">This assignment is closed (@Display.Label(a.Status)).</p>
+                break;
+        }
+
+        @if (canEvidence)
+        {
+            <form method="post" asp-action="Evidence" asp-route-id="@a.AssignmentId" enctype="multipart/form-data" class="stack">
+                <h3>Upload evidence</h3>
+                <label>Photo type
+                    <select name="kind">
+                        <option value="Before" selected="@(a.Status == AssignmentStatus.Accepted)">Before (on arrival)</option>
+                        <option value="After" selected="@(a.Status == AssignmentStatus.InProgress)">After (work done)</option>
+                    </select>
+                </label>
+                <label>Photo (JPEG, PNG or WebP, max 5 MB) <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required /></label>
+                <button class="btn btn-ghost" type="submit">Upload</button>
+                <p class="muted">Location data (GPS/EXIF) is removed automatically.</p>
+            </form>
+        }
+
+        @if (canLog)
+        {
+            <form method="post" asp-action="Log" asp-route-id="@a.AssignmentId" class="stack">
+                <h3>Work log</h3>
+                <label>What did you do? <input name="note" required minlength="2" maxlength="1000" /></label>
+                <button class="btn btn-ghost" type="submit">Add to log</button>
+            </form>
+        }
+    </section>
+</div>
+
+<section class="card">
+    <h2>Evidence photos</h2>
+    @if (a.Photos.Count == 0) { <p class="muted">No photos yet.</p> }
+    <div class="photos">
+        @foreach (var p in a.Photos)
+        {
+            <figure>
+                <img src="@Url.Action("Photo", new { id = p.Id })" alt="@p.Kind photo" loading="lazy" width="@p.Width" height="@p.Height" />
+                <figcaption>@p.Kind · @Display.Date(p.UploadedAt)</figcaption>
+            </figure>
+        }
+    </div>
+</section>
+
+<section class="card">
+    <h2>Work log</h2>
+    @if (a.WorkLogs.Count == 0) { <p class="muted">No entries yet.</p> }
+    <ul>@foreach (var l in a.WorkLogs) { <li>@Display.Date(l.CreatedAt): @l.Note</li> }</ul>
+</section>

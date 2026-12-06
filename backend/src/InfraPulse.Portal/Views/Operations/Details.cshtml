@@ -1,0 +1,173 @@
+@model DetailViewModel
+@{
+    var c = Model.Complaint;
+    ViewData["Title"] = c.ComplaintNumber;
+}
+<p class="no-print"><a asp-action="Index">&larr; Back to queue</a></p>
+<h1>@c.ComplaintNumber — @c.Title</h1>
+<p>
+    <span class="badge @Display.StatusClass(c.Status)">@Display.Label(c.Status)</span>
+    @if (c.Priority is not null) { <span class="badge @Display.PriorityClass(c.Priority)">@c.Priority priority</span> }
+    @if (c.IsOverdue) { <span class="badge b-danger">Overdue</span> }
+</p>
+
+<div class="grid">
+    <section class="card">
+        <h2>Details</h2>
+        <dl class="dl">
+            <dt>Category</dt><dd>@c.Category</dd>
+            <dt>Department</dt><dd>@c.Department</dd>
+            <dt>Ward</dt><dd>@c.Ward</dd>
+            <dt>Location</dt><dd>@c.Latitude.ToString("F5"), @c.Longitude.ToString("F5")@(c.AddressText is null ? "" : $" — {c.AddressText}")</dd>
+            <dt>Reported by</dt><dd>@c.CitizenName</dd>
+            <dt>Reported</dt><dd>@Display.Date(c.CreatedAt)</dd>
+            <dt>Due</dt><dd>@Display.Date(c.DueAt)</dd>
+            <dt>Reopened</dt><dd>@c.ReopenCount time(s)</dd>
+            @if (c.RejectionReason is not null) { <dt>Rejection reason</dt><dd>@c.RejectionReason</dd> }
+        </dl>
+        <h3>Description</h3>
+        <p class="pre">@c.Description</p>
+    </section>
+
+    <section class="card no-print">
+        <h2>Actions</h2>
+        @if (c.Status == ComplaintStatus.Submitted)
+        {
+            <form method="post" asp-action="Verify" asp-route-id="@c.Id" class="stack">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>Priority
+                    <select name="priority">@foreach (var p in Enum.GetValues<Priority>()) { <option value="@p" selected="@(p == Priority.Medium)">@p</option> }</select>
+                </label>
+                <button class="btn" type="submit">Verify</button>
+            </form>
+            <form method="post" asp-action="Reject" asp-route-id="@c.Id" class="stack">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>Rejection reason <input name="reason" required minlength="5" maxlength="500" /></label>
+                <button class="btn btn-danger" type="submit">Reject</button>
+            </form>
+        }
+        @if (Model.Workers.Count > 0)
+        {
+            <form method="post" asp-action="Assign" asp-route-id="@c.Id" class="stack">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>@(c.Status is ComplaintStatus.Assigned or ComplaintStatus.InProgress ? "Reassign to" : "Assign to")
+                    <select name="workerId" required>
+                        @foreach (var w in Model.Workers) { <option value="@w.Id">@w.FullName (@w.ActiveAssignments active)</option> }
+                    </select>
+                </label>
+                <label>Note for worker <input name="note" maxlength="500" /></label>
+                <button class="btn" type="submit">Assign</button>
+            </form>
+        }
+        @if (c.Status is not (ComplaintStatus.Submitted or ComplaintStatus.Resolved or ComplaintStatus.Rejected))
+        {
+            <form method="post" asp-action="Priority" asp-route-id="@c.Id" class="stack inline">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>Change priority
+                    <select name="priority">@foreach (var p in Enum.GetValues<Priority>()) { <option value="@p" selected="@(p == c.Priority)">@p</option> }</select>
+                </label>
+                <button class="btn btn-ghost" type="submit">Update</button>
+            </form>
+        }
+        @if (c.Status == ComplaintStatus.PendingReview)
+        {
+            <form method="post" asp-action="Review" asp-route-id="@c.Id" class="stack">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>Review note (required when returning) <input name="note" maxlength="1000" /></label>
+                <div class="row">
+                    <button class="btn" type="submit" name="approve" value="true">Approve &amp; resolve</button>
+                    <button class="btn btn-warn" type="submit" name="approve" value="false">Return for rework</button>
+                </div>
+            </form>
+        }
+        @if (c.Status == ComplaintStatus.Resolved)
+        {
+            <form method="post" asp-action="Reopen" asp-route-id="@c.Id" class="stack">
+                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                <label>Reason for reopening <input name="reason" required minlength="5" maxlength="500" /></label>
+                <button class="btn btn-warn" type="submit">Reopen</button>
+            </form>
+        }
+        @if (c.Status == ComplaintStatus.Rejected) { <p class="muted">Rejected complaints are closed.</p> }
+    </section>
+</div>
+
+<section class="card">
+    <h2>Citizen contact</h2>
+    <p><strong>Handling officer:</strong> @(c.HandlingOfficerName ?? "Not routed yet (any officer of the department may call)")</p>
+    @if (c.CanLogCalls)
+    {
+        @if (c.CitizenPhone is { } phone)
+        {
+            <p><span class="mono">@phone</span> <a class="btn no-print" href="tel:@Display.TelHref(phone)">Call @c.CitizenName</a></p>
+        }
+        else
+        {
+            <p class="muted">The citizen did not give a phone number.</p>
+        }
+        <form method="post" asp-action="LogCall" asp-route-id="@c.Id" class="stack no-print">
+            <label>Call outcome
+                <select name="outcome">@foreach (var o in Enum.GetValues<CallOutcome>()) { <option value="@o">@Display.Label(o)</option> }</select>
+            </label>
+            <label>What was discussed (internal) <input name="notes" maxlength="1000" /></label>
+            <button class="btn" type="submit">Log call</button>
+        </form>
+        <p class="muted">The citizen sees only the date and outcome of a call, never these notes.</p>
+    }
+    else
+    {
+        <p class="muted">This ticket is routed to another officer, so the citizen's phone number is hidden.</p>
+    }
+    @if (c.Calls.Count > 0)
+    {
+        <ul>
+            @foreach (var k in c.Calls)
+            {
+                <li><strong>@Display.Label(k.Outcome)</strong> · @Display.Date(k.CalledAt) · @k.OfficerName@(k.Notes is null ? "" : $" — {k.Notes}")</li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="card">
+    <h2>Photos</h2>
+    @if (c.Photos.Count == 0) { <p class="muted">No photos.</p> }
+    <div class="photos">
+        @foreach (var p in c.Photos)
+        {
+            <figure>
+                <img src="@Url.Action("Photo", new { id = p.Id })" alt="@p.Kind photo" loading="lazy" width="@p.Width" height="@p.Height" />
+                <figcaption>@p.Kind · @Display.Date(p.UploadedAt)</figcaption>
+            </figure>
+        }
+    </div>
+</section>
+
+<section class="card">
+    <h2>Assignments</h2>
+    @if (c.Assignments.Count == 0) { <p class="muted">Not yet assigned.</p> }
+    @foreach (var a in c.Assignments)
+    {
+        <article class="assignment">
+            <h3>@a.WorkerName <span class="badge b-muted">@Display.Label(a.Status)</span></h3>
+            <p class="muted">Assigned @Display.Date(a.AssignedAt)@(a.StartedAt is null ? "" : $" · started {Display.Date(a.StartedAt)}")@(a.SubmittedAt is null ? "" : $" · submitted {Display.Date(a.SubmittedAt)}")</p>
+            @if (a.DeclineReason is not null) { <p>Declined: @a.DeclineReason</p> }
+            @if (a.SubmissionNote is not null) { <p>Worker note: @a.SubmissionNote</p> }
+            @if (a.ReviewNote is not null) { <p>Review note: @a.ReviewNote</p> }
+            @if (a.WorkLogs.Count > 0)
+            {
+                <ul>@foreach (var l in a.WorkLogs) { <li>@Display.Date(l.CreatedAt): @l.Note</li> }</ul>
+            }
+        </article>
+    }
+</section>
+
+<section class="card">
+    <h2>Lifecycle history</h2>
+    <ol class="timeline">
+        @foreach (var h in c.History)
+        {
+            <li><strong>@Display.Label(h.ToStatus)</strong> <span class="muted">by @h.ActorRole · @Display.Date(h.OccurredAt)</span>@(h.Note is null ? "" : $" — {h.Note}")</li>
+        }
+    </ol>
+</section>

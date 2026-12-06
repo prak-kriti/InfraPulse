@@ -1,0 +1,91 @@
+@model UserDetailDto
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.FullName;
+    var lookups = (LookupsDto)ViewData["Lookups"]!;
+    string RoleLabel(string r) => r == Roles.FieldWorker ? "Field worker" : r;
+}
+<p class="no-print"><a asp-action="Users">&larr; Users</a></p>
+<h1>@u.FullName</h1>
+<p>
+    <span class="badge b-info">@RoleLabel(u.Role)</span>
+    @if (u.IsActive) { <span class="badge b-ok">Active</span> } else { <span class="badge b-muted">Inactive</span> }
+    @if (Model.LockoutEnd is not null) { <span class="badge b-danger">Locked until @Display.Date(Model.LockoutEnd)</span> }
+    @if (u.MustChangePassword) { <span class="badge b-warn">Must change temporary password</span> }
+</p>
+
+<section class="stats" aria-label="Account summary">
+    <div class="stat"><strong>@(Model.LastSignInAt is null ? "Never" : Display.Date(Model.LastSignInAt))</strong><span>Last sign-in</span></div>
+    <div class="stat"><strong>@Model.ActiveSessions</strong><span>Active sessions</span></div>
+    <div class="stat @(Model.FailedSignIns > 0 ? "stat-alert" : "")"><strong>@Model.FailedSignIns</strong><span>Failed sign-ins since last success</span></div>
+    @foreach (var w in Model.Workload) { <div class="stat"><strong>@w.Count</strong><span>@w.Label</span></div> }
+</section>
+
+<div class="grid">
+    <section class="card">
+        <h2>Account</h2>
+        <dl class="dl">
+            <dt>Email</dt><dd>@u.Email</dd>
+            <dt>Phone</dt><dd>@(Model.PhoneNumber ?? "—")</dd>
+            <dt>Department</dt><dd>@(u.Department ?? "—")</dd>
+            <dt>Created</dt><dd>@Display.Date(u.CreatedAt)</dd>
+        </dl>
+        <form method="post" asp-action="UpdateUser" asp-route-id="@u.Id" class="stack no-print">
+            <label>Full name <input name="fullName" value="@u.FullName" required minlength="2" maxlength="100" /></label>
+            @if (u.Role is Roles.Officer or Roles.FieldWorker)
+            {
+                <label>Department
+                    <select name="departmentId">@foreach (var d in lookups.Departments) { <option value="@d.Id" selected="@(d.Id == u.DepartmentId)">@d.Name</option> }</select>
+                </label>
+            }
+            <label class="check"><input type="checkbox" name="isActive" value="true" checked="@u.IsActive" /> Account active</label>
+            <input type="hidden" name="isActive" value="false" />
+            <button class="btn" type="submit">Save</button>
+        </form>
+    </section>
+
+    <section class="card no-print">
+        <h2>Security and role</h2>
+        <form method="post" asp-action="SignOutEverywhere" asp-route-id="@u.Id" class="stack">
+            <button class="btn btn-warn" type="submit">Sign out everywhere</button>
+            <p class="muted">Ends every session (web app and Portal) immediately.</p>
+        </form>
+        @if (Model.LockoutEnd is not null)
+        {
+            <form method="post" asp-action="Unlock" asp-route-id="@u.Id" class="stack">
+                <button class="btn" type="submit">Unlock account</button>
+            </form>
+        }
+        <form method="post" asp-action="ResetUserPassword" asp-route-id="@u.Id" class="stack">
+            <button class="btn btn-ghost" type="submit">Reset password</button>
+            <p class="muted">Generates a temporary password (shown once) and signs the user out.</p>
+        </form>
+        <form method="post" asp-action="ChangeRole" asp-route-id="@u.Id" class="stack">
+            <label>Change role
+                <select name="role">@foreach (var r in Roles.All) { <option value="@r" selected="@(r == u.Role)">@RoleLabel(r)</option> }</select>
+            </label>
+            <label>Department (officers and field workers)
+                <select name="departmentId">
+                    <option value="">— none —</option>
+                    @foreach (var d in lookups.Departments.Where(d => d.IsActive)) { <option value="@d.Id" selected="@(d.Id == u.DepartmentId)">@d.Name</option> }
+                </select>
+            </label>
+            <button class="btn btn-ghost" type="submit">Change role</button>
+        </form>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Recent account activity</h2>
+    <p class="muted">Event types and times only — no complaint content (BR-37). Full details are in the <a asp-action="Audit" asp-route-ActorId="@u.Id">audit trail</a>.</p>
+    <table class="table">
+        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Record type</th><th scope="col">Done by</th></tr></thead>
+        <tbody>
+        @foreach (var e in Model.RecentActivity)
+        {
+            <tr><td>@Display.Date(e.OccurredAt)</td><td class="mono">@e.EventType</td><td>@(e.EntityType ?? "—")</td><td>@(e.ByThisUser ? "This user" : e.ActorRole ?? "System")</td></tr>
+        }
+        @if (Model.RecentActivity.Count == 0) { <tr><td colspan="4" class="muted">No activity recorded yet.</td></tr> }
+        </tbody>
+    </table>
+</section>

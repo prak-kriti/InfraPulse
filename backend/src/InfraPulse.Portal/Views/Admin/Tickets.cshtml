@@ -1,0 +1,128 @@
+@model TicketsViewModel
+@{
+    ViewData["Title"] = "Ticket dashboard";
+    var d = Model.Dashboard;
+    var q = Model.Query;
+    var totalPages = (int)Math.Ceiling(Model.Page.TotalCount / (double)Model.Page.PageSize);
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+<h1>Ticket dashboard</h1>
+<p class="muted">De-identified references only (BR-37): ticket number, category, ward, department and status. Complaint content and citizen details stay with the department's officers.</p>
+
+<section class="stats" aria-label="Ticket summary">
+    <a class="stat" asp-action="Tickets"><strong>@d.Total</strong><span>Total tickets</span></a>
+    <div class="stat"><strong>@d.Open</strong><span>Open</span></div>
+    <a class="stat stat-alert" asp-action="Tickets" asp-route-Unassigned="true"><strong>@d.Unassigned</strong><span>Not routed to an officer</span></a>
+    <a class="stat stat-alert" asp-action="Tickets" asp-route-Overdue="true"><strong>@d.Overdue</strong><span>Overdue</span></a>
+    <div class="stat"><strong>@d.ResolvedLast30Days</strong><span>Resolved (30 days)</span></div>
+</section>
+
+<div class="grid">
+    <section class="card">
+        <h2>By department</h2>
+        <table class="table">
+            <thead><tr><th scope="col">Department</th><th scope="col">Open</th><th scope="col">Not routed</th><th scope="col">Overdue</th></tr></thead>
+            <tbody>
+            @foreach (var x in d.ByDepartment)
+            {
+                <tr><td><a asp-action="Tickets" asp-route-DepartmentId="@x.DepartmentId">@x.Department</a></td><td>@x.Open</td><td>@x.Unassigned</td><td>@x.Overdue</td></tr>
+            }
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Officer workload</h2>
+        <table class="table">
+            <thead><tr><th scope="col">Officer</th><th scope="col">Department</th><th scope="col">Open tickets</th><th scope="col">Calls (7 days)</th></tr></thead>
+            <tbody>
+            @foreach (var o in d.OfficerLoad)
+            {
+                <tr><td>@o.Officer</td><td>@o.Department</td><td>@o.OpenTickets</td><td>@o.CallsLast7Days</td></tr>
+            }
+            @if (d.OfficerLoad.Count == 0) { <tr><td colspan="4" class="muted">No active officers.</td></tr> }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<form method="get" class="filters card" aria-label="Filter tickets">
+    <label>Ticket number <input name="Number" value="@q.Number" /></label>
+    <label>Status
+        <select name="Status">
+            <option value="">Any</option>
+            @foreach (var s in Enum.GetValues<ComplaintStatus>()) { <option value="@s" selected="@(q.Status == s)">@Display.Label(s)</option> }
+        </select>
+    </label>
+    <label>Department
+        <select name="DepartmentId">
+            <option value="">Any</option>
+            @foreach (var x in Model.Lookups.Departments) { <option value="@x.Id" selected="@(q.DepartmentId == x.Id)">@x.Name</option> }
+        </select>
+    </label>
+    <label>Ward
+        <select name="WardId">
+            <option value="">Any</option>
+            @foreach (var w in Model.Lookups.Wards) { <option value="@w.Id" selected="@(q.WardId == w.Id)">@w.Name</option> }
+        </select>
+    </label>
+    <label class="check"><input type="checkbox" name="Unassigned" value="true" checked="@(q.Unassigned == true)" /> Not routed</label>
+    <label class="check"><input type="checkbox" name="Overdue" value="true" checked="@(q.Overdue == true)" /> Overdue</label>
+    <button type="submit" class="btn">Apply</button>
+    <a class="btn btn-ghost" asp-action="Tickets">Reset</a>
+</form>
+
+<table class="table">
+    <caption class="muted">@Model.Page.TotalCount ticket(s)</caption>
+    <thead>
+    <tr><th scope="col">Ticket</th><th scope="col">Category · ward</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Calls</th><th scope="col">Handling officer</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var t in Model.Page.Items)
+    {
+        var officers = Model.Officers.Where(o => o.DepartmentId == t.DepartmentId).ToList();
+        <tr class="@(t.IsOverdue ? "row-overdue" : "")">
+            <td class="mono">@t.TicketNumber<br /><small class="muted">@Display.Date(t.CreatedAt)</small></td>
+            <td>@t.Category<br /><small class="muted">@t.Ward</small></td>
+            <td>@t.Department</td>
+            <td><span class="badge @Display.StatusClass(t.Status)">@Display.Label(t.Status)</span></td>
+            <td>@if (t.Priority is not null) { <span class="badge @Display.PriorityClass(t.Priority)">@t.Priority</span> }</td>
+            <td>@Display.Date(t.DueAt) @if (t.IsOverdue) { <strong class="danger">Overdue</strong> }</td>
+            <td>@t.CallCount @if (t.LastCallAt is not null) { <br /><small class="muted">@Display.Date(t.LastCallAt)</small> }</td>
+            <td>
+                @if (t.Status is ComplaintStatus.Resolved or ComplaintStatus.Rejected)
+                {
+                    @(t.HandlingOfficer ?? "—")
+                }
+                else if (officers.Count == 0)
+                {
+                    <span class="danger">No active officer in this department.</span>
+                }
+                else
+                {
+                    <form method="post" asp-action="RouteTicket" asp-route-id="@t.Id" class="inline">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <select name="officerId" aria-label="Handling officer for @t.TicketNumber" required>
+                            @if (t.HandlingOfficerId is null) { <option value="" selected>— route to officer —</option> }
+                            @foreach (var o in officers) { <option value="@o.Id" selected="@(o.Id == t.HandlingOfficerId)">@o.FullName</option> }
+                        </select>
+                        <button class="btn btn-ghost" type="submit">@(t.HandlingOfficerId is null ? "Route" : "Re-route")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Page.Items.Count == 0) { <tr><td colspan="8" class="muted">No tickets match these filters.</td></tr> }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @for (var i = 1; i <= totalPages; i++)
+        {
+            <a asp-action="Tickets" asp-route-Page="@i" asp-route-Status="@q.Status" asp-route-DepartmentId="@q.DepartmentId" asp-route-WardId="@q.WardId"
+               asp-route-Unassigned="@q.Unassigned" asp-route-Overdue="@q.Overdue" asp-route-Number="@q.Number"
+               aria-current="@(i == Model.Page.Page ? "page" : null)">@i</a>
+        }
+    </nav>
+}

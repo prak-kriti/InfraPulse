@@ -1,0 +1,28 @@
+@model PagedResult<ComplaintSummaryDto>
+@{
+    ViewData["Title"] = "Overdue complaints report";
+}
+<div class="report-head">
+    <h1>Overdue complaints</h1>
+    <p class="muted">Generated @Display.Date((DateTimeOffset)ViewData["GeneratedAt"]!) · @Model.TotalCount overdue · Synthetic data</p>
+    <button type="button" class="btn no-print" data-print>Print</button>
+</div>
+<table class="table">
+    <thead><tr><th scope="col">Number</th><th scope="col">Title</th><th scope="col">Ward</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Worker</th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Items)
+    {
+        <tr>
+            <td><a asp-controller="Operations" asp-action="Details" asp-route-id="@c.Id">@c.ComplaintNumber</a></td>
+            <td>@c.Title</td>
+            <td>@c.Ward</td>
+            <td>@Display.Label(c.Status)</td>
+            <td>@c.Priority</td>
+            <td>@Display.Date(c.DueAt)</td>
+            <td>@(c.AssignedWorker ?? "Unassigned")</td>
+        </tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="7" class="muted">Nothing is overdue.</td></tr> }
+    </tbody>
+</table>
+<script src="~/js/print.js" asp-append-version="true"></script>

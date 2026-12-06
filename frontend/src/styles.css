@@ -1,0 +1,12 @@
+/* InfraPulse global styles (Bootstrap 5 + Leaflet are loaded via angular.json). */
+:root { --ip-brand: #0b5ed7; }
+body { background: var(--bs-tertiary-bg); }
+main { min-height: calc(100vh - 7rem); }
+.card { border-radius: .6rem; }
+.leaflet-container { border-radius: .5rem; z-index: 0; font: inherit; }
+.timeline { list-style: none; padding-left: 1rem; border-left: 2px solid var(--bs-border-color); }
+.timeline li { position: relative; margin-bottom: .75rem; }
+.timeline li::before { content: ''; position: absolute; left: -1.4rem; top: .35rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--ip-brand); }
+a.card:hover { box-shadow: 0 .25rem .75rem rgba(0,0,0,.08); }
+:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

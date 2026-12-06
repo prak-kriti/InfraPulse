@@ -1,0 +1,90 @@
+@model QueueViewModel
+@{
+    ViewData["Title"] = "Complaint queue";
+    var d = Model.Dashboard;
+    var q = Model.Query;
+    var totalPages = (int)Math.Ceiling(Model.Page.TotalCount / (double)Model.Page.PageSize);
+}
+<h1>@d.Department — complaint queue</h1>
+
+<section class="stats" aria-label="Department summary">
+    <a class="stat" asp-action="Index" asp-route-Status="Submitted"><strong>@d.Submitted</strong><span>Awaiting verification</span></a>
+    <a class="stat" asp-action="Index" asp-route-Status="Verified"><strong>@d.Verified</strong><span>Ready to assign</span></a>
+    <a class="stat" asp-action="Index" asp-route-Status="InProgress"><strong>@(d.Assigned + d.InProgress)</strong><span>With field workers</span></a>
+    <a class="stat" asp-action="Index" asp-route-Status="PendingReview"><strong>@d.PendingReview</strong><span>Awaiting review</span></a>
+    <a class="stat stat-alert" asp-action="Index" asp-route-Overdue="true"><strong>@d.Overdue</strong><span>Overdue</span></a>
+    <a class="stat" asp-action="Index" asp-route-Mine="true"><strong>@d.MyOpenTickets</strong><span>My tickets</span></a>
+    <a class="stat" asp-action="ReopenRequests"><strong>@d.PendingReopenRequests</strong><span>Reopen requests</span></a>
+</section>
+
+<form method="get" class="filters card" aria-label="Filter complaints">
+    <label>Search <input name="Search" value="@q.Search" placeholder="Number or title" /></label>
+    <label>Status
+        <select name="Status">
+            <option value="">Any</option>
+            @foreach (var s in Enum.GetValues<ComplaintStatus>())
+            {
+                <option value="@s" selected="@(q.Status == s)">@Display.Label(s)</option>
+            }
+        </select>
+    </label>
+    <label>Ward
+        <select name="WardId">
+            <option value="">Any</option>
+            @foreach (var w in Model.Lookups.Wards)
+            {
+                <option value="@w.Id" selected="@(q.WardId == w.Id)">@w.Name</option>
+            }
+        </select>
+    </label>
+    <label>Priority
+        <select name="Priority">
+            <option value="">Any</option>
+            @foreach (var p in Enum.GetValues<Priority>())
+            {
+                <option value="@p" selected="@(q.Priority == p)">@p</option>
+            }
+        </select>
+    </label>
+    <label class="check"><input type="checkbox" name="Overdue" value="true" checked="@(q.Overdue == true)" /> Overdue only</label>
+    <label class="check"><input type="checkbox" name="Mine" value="true" checked="@(q.Mine == true)" /> My tickets only</label>
+    <button type="submit" class="btn">Apply</button>
+    <a class="btn btn-ghost" asp-action="Index">Reset</a>
+</form>
+
+<table class="table">
+    <caption class="muted">@Model.Page.TotalCount complaint(s)</caption>
+    <thead>
+    <tr><th scope="col">Number</th><th scope="col">Title</th><th scope="col">Ward</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Worker</th><th scope="col">Handling officer</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model.Page.Items)
+    {
+        <tr class="@(c.IsOverdue ? "row-overdue" : "")">
+            <td><a asp-action="Details" asp-route-id="@c.Id">@c.ComplaintNumber</a></td>
+            <td>@c.Title<br /><small class="muted">@c.Category</small></td>
+            <td>@c.Ward</td>
+            <td><span class="badge @Display.StatusClass(c.Status)">@Display.Label(c.Status)</span></td>
+            <td>@if (c.Priority is not null) { <span class="badge @Display.PriorityClass(c.Priority)">@c.Priority</span> }</td>
+            <td>@Display.Date(c.DueAt) @if (c.IsOverdue) { <strong class="danger">Overdue</strong> }</td>
+            <td>@(c.AssignedWorker ?? "—")</td>
+            <td>@(c.HandlingOfficer ?? "—")</td>
+        </tr>
+    }
+    @if (Model.Page.Items.Count == 0)
+    {
+        <tr><td colspan="8" class="muted">No complaints match these filters.</td></tr>
+    }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @for (var i = 1; i <= totalPages; i++)
+        {
+            <a asp-action="Index" asp-route-Page="@i" asp-route-Status="@q.Status" asp-route-WardId="@q.WardId" asp-route-Priority="@q.Priority"
+               asp-route-Overdue="@q.Overdue" asp-route-Mine="@q.Mine" asp-route-Search="@q.Search" aria-current="@(i == Model.Page.Page ? "page" : null)">@i</a>
+        }
+    </nav>
+}

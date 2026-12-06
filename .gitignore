@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Runtime data
+backend/src/InfraPulse.Api/storage/
+storage/
+logs/
+*.log
+
+# Secrets / local env
+.env
+appsettings.*.local.json
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

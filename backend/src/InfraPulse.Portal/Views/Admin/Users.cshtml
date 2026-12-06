@@ -1,0 +1,86 @@
+@model UsersViewModel
+@{
+    ViewData["Title"] = "Users";
+    var q = Model.Query;
+    var totalPages = (int)Math.Ceiling(Model.Page.TotalCount / (double)Model.Page.PageSize);
+}
+<h1>Users</h1>
+<p class="muted">Every account in the system. Open an account to monitor its status, sign-ins, sessions and activity.</p>
+
+<div class="grid">
+    <section class="card">
+        <h2>Create a staff account</h2>
+        <p class="muted">Citizens register themselves. Staff accounts are created here and must change the temporary password at first sign-in.</p>
+        <form method="post" asp-action="CreateUser" class="stack">
+            <label>Full name <input name="fullName" required minlength="2" maxlength="100" /></label>
+            <label>Email <input name="email" type="email" required maxlength="256" /></label>
+            <label>Role
+                <select name="role" required>
+                    <option value="Officer">Officer</option>
+                    <option value="FieldWorker">Field worker</option>
+                    <option value="Administrator">Administrator</option>
+                </select>
+            </label>
+            <label>Department (officers and field workers)
+                <select name="departmentId">
+                    <option value="">— none (administrators) —</option>
+                    @foreach (var d in Model.Lookups.Departments.Where(d => d.IsActive)) { <option value="@d.Id">@d.Name</option> }
+                </select>
+            </label>
+            <button class="btn" type="submit">Create account</button>
+            <p class="muted">A random temporary password is generated and shown once.</p>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Find accounts</h2>
+        <form method="get" class="stack">
+            <label>Name or email <input name="Search" value="@q.Search" /></label>
+            <label>Role
+                <select name="Role">
+                    <option value="">Any</option>
+                    @foreach (var r in Roles.All) { <option value="@r" selected="@(q.Role == r)">@(r == Roles.FieldWorker ? "Field worker" : r)</option> }
+                </select>
+            </label>
+            <div class="row">
+                <button type="submit" class="btn">Search</button>
+                <a class="btn btn-ghost" asp-action="Users">Reset</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+<table class="table">
+    <caption class="muted">@Model.Page.TotalCount account(s)</caption>
+    <thead>
+    <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col">Created</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model.Page.Items)
+    {
+        <tr>
+            <td><a asp-action="UserDetails" asp-route-id="@u.Id">@u.FullName</a></td>
+            <td>@u.Email</td>
+            <td>@(u.Role == Roles.FieldWorker ? "Field worker" : u.Role)</td>
+            <td>@(u.Department ?? "—")</td>
+            <td>
+                @if (!u.IsActive) { <span class="badge b-muted">Inactive</span> } else { <span class="badge b-ok">Active</span> }
+                @if (u.IsLockedOut) { <span class="badge b-danger">Locked</span> }
+                @if (u.MustChangePassword) { <span class="badge b-warn">Temp password</span> }
+            </td>
+            <td>@Display.Date(u.CreatedAt)</td>
+        </tr>
+    }
+    @if (Model.Page.Items.Count == 0) { <tr><td colspan="6" class="muted">No accounts match.</td></tr> }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @for (var i = 1; i <= totalPages; i++)
+        {
+            <a asp-action="Users" asp-route-Page="@i" asp-route-Search="@q.Search" asp-route-Role="@q.Role" aria-current="@(i == Model.Page.Page ? "page" : null)">@i</a>
+        }
+    </nav>
+}

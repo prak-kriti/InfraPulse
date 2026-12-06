@@ -1,0 +1,20 @@
+@model FixtureImportResult
+@{
+    ViewData["Title"] = "Fixture import result";
+}
+<h1>Import complete</h1>
+<section class="card narrow">
+    <dl class="dl">
+        <dt>Departments</dt><dd>@Model.Departments</dd>
+        <dt>Wards</dt><dd>@Model.Wards</dd>
+        <dt>Categories</dt><dd>@Model.Categories</dd>
+        <dt>Users</dt><dd>@Model.Users</dd>
+        <dt>Complaints</dt><dd>@Model.Complaints</dd>
+    </dl>
+    @if (Model.Warnings.Count > 0)
+    {
+        <h2>Warnings</h2>
+        <ul>@foreach (var w in Model.Warnings) { <li>@w</li> }</ul>
+    }
+    <a class="btn" asp-action="Fixtures">Import another pack</a>
+</section>

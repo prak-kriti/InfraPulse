@@ -1,0 +1,38 @@
+<a class="visually-hidden-focusable position-absolute m-2 btn btn-light" href="#main">Skip to main content</a>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand" aria-label="Main navigation">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">◉</span> InfraPulse
+    </a>
+    @if (auth.user(); as user) {
+      <button class="navbar-toggler" type="button" (click)="menuOpen.set(!menuOpen())"
+              [attr.aria-expanded]="menuOpen()" aria-controls="mainNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav" [class.show]="menuOpen()">
+        <ul class="navbar-nav me-auto">
+          @for (item of nav(); track item.link) {
+            <li class="nav-item">
+              <a class="nav-link" [routerLink]="item.link" routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: !!item.exact }" (click)="menuOpen.set(false)">{{ item.label }}</a>
+            </li>
+          }
+        </ul>
+        <div class="d-flex align-items-center gap-2 text-white-50 small">
+          <span><span class="text-white">{{ user.fullName }}</span> · {{ humanize(user.role) }}@if (user.department) { · {{ user.department }} }</span>
+          <a class="btn btn-sm btn-outline-light" routerLink="/profile" routerLinkActive="active" (click)="menuOpen.set(false)">My profile</a>
+          <button class="btn btn-sm btn-light" type="button" (click)="auth.logout()">Sign out</button>
+        </div>
+      </div>
+    }
+  </div>
+</nav>
+
+<main id="main" class="container-xl py-4">
+  <router-outlet />
+</main>
+
+<footer class="text-center text-body-secondary small py-3 border-top">
+  InfraPulse capstone · synthetic data only · not a live municipal service
+</footer>

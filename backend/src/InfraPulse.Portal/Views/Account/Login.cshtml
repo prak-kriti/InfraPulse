@@ -1,0 +1,23 @@
+@model LoginViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    ViewData["Title"] = "Sign in";
+}
+<section class="card narrow">
+    <h1>Sign in</h1>
+    <p class="muted">For municipal staff: officers, field workers and administrators.</p>
+    @if (Config["Portal:WebsiteUrl"] is { Length: > 0 } website)
+    {
+        <p><a class="btn" href="@website">Sign in through the InfraPulse app</a> — you will not need to sign in twice.</p>
+        <p class="muted">Or sign in here directly:</p>
+    }
+    <form method="post" asp-action="Login">
+        <div asp-validation-summary="All" class="alert alert-error" role="alert"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" type="email" autocomplete="username" required />
+        <label asp-for="Password">Password</label>
+        <input asp-for="Password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="btn">Sign in</button>
+    </form>
+</section>

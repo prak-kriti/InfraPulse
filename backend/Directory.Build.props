@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1848;CA1062;CA1515;CA2007;CA1716;CA1711;CA1720;CA1724;CA1305;CA1307;CA1309;CA1310;CA1311;CA1304;CA1056;CA1054;CA1055;CA2227;CA1002;CA1031;CA1819;CA1308;CA1812;CA1852;CA1822;CA2234;CA1869;CA1861;CA1863</NoWarn>
+  </PropertyGroup>
+
+  <!-- When INFRAPULSE_ARTIFACTS is set (Docker dev builds), keep bin/obj out of the source tree. -->
+  <PropertyGroup Condition="'$(INFRAPULSE_ARTIFACTS)' != ''">
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(INFRAPULSE_ARTIFACTS)</ArtifactsPath>
+  </PropertyGroup>
+</Project>

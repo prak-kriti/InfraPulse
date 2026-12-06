@@ -1,0 +1,11 @@
+@model AnalyticsDto
+@{
+    ViewData["Title"] = "City summary";
+}
+<div class="report-head">
+    <h1>City summary</h1>
+    <p class="muted">@Model.Scope — counts only; no complaint content, locations or staff names.</p>
+    <button type="button" class="btn no-print" data-print>Print</button>
+</div>
+<partial name="_Analytics" model="Model" />
+<script src="~/js/print.js" asp-append-version="true"></script>

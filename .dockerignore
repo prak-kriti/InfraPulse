@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/artifacts/
+**/TestResults/
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/storage/
+**/logs/
+**/.vs/
+.git/
+.github/
+.env
+docs/
+*.md
+!frontend/README.md

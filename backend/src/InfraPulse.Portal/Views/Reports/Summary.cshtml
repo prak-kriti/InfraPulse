@@ -1,0 +1,11 @@
+@model AnalyticsDto
+@{
+    ViewData["Title"] = "Department summary report";
+}
+<div class="report-head">
+    <h1>Department summary — @Model.Scope</h1>
+    <p class="muted">Generated @Display.Date((DateTimeOffset)ViewData["GeneratedAt"]!) · Synthetic data</p>
+    <button type="button" class="btn no-print" data-print>Print</button>
+</div>
+<partial name="_Analytics" model="Model" />
+<script src="~/js/print.js" asp-append-version="true"></script>

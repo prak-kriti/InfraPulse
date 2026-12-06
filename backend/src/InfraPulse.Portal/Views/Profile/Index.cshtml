@@ -1,0 +1,30 @@
+@model ProfileDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    ViewData["Title"] = "My profile";
+    var website = Config["Portal:WebsiteUrl"];
+}
+<h1>My profile</h1>
+<div class="grid">
+    <section class="card">
+        <h2>Account</h2>
+        <dl class="dl">
+            <dt>Email</dt><dd>@Model.Email</dd>
+            <dt>Role</dt><dd>@(Model.Role == Roles.FieldWorker ? "Field worker" : Model.Role)</dd>
+            <dt>Department</dt><dd>@(Model.Department ?? "—")</dd>
+            <dt>Member since</dt><dd>@Display.Date(Model.CreatedAt)</dd>
+            <dt>Previous sign-in</dt><dd>@(Model.LastSignInAt is null ? "—" : Display.Date(Model.LastSignInAt))</dd>
+        </dl>
+        <p class="muted">Email, role and department are managed by an administrator. If you don't recognise the previous sign-in, change your password and tell an administrator.</p>
+    </section>
+    <section class="card">
+        <h2>Edit details</h2>
+        <form method="post" asp-action="Index" class="stack">
+            <label>Full name <input name="fullName" value="@Model.FullName" required minlength="2" maxlength="100" /></label>
+            <label>Phone <input name="phoneNumber" value="@Model.PhoneNumber" maxlength="20" placeholder="+91 98765 43210" /></label>
+            <button class="btn" type="submit">Save</button>
+        </form>
+        <h3>Password</h3>
+        <p>@if (!string.IsNullOrEmpty(website)) { <a href="/change-password">Change your password</a> } else { <span class="muted">Change your password in the InfraPulse web app.</span> }</p>
+    </section>
+</div>

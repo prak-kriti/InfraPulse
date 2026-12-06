@@ -1,0 +1,42 @@
+@model PagedResult<AuditEventDto>
+@{
+    ViewData["Title"] = "Audit trail";
+    var q = (AuditQuery)ViewData["Query"]!;
+    var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+}
+<h1>Audit trail</h1>
+<p class="muted">Identifier-only accountability log. Complaint content and personal data are never recorded here (BR-37).</p>
+<form method="get" class="filters card">
+    <label>Event type starts with <input name="EventType" value="@q.EventType" placeholder="e.g. auth. or complaint." /></label>
+    <label>Entity type <input name="EntityType" value="@q.EntityType" placeholder="Complaint, User…" /></label>
+    <label>Actor id <input name="ActorId" value="@q.ActorId" /></label>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn btn-ghost" asp-action="Audit">Reset</a>
+</form>
+<table class="table compact">
+    <caption class="muted">@Model.TotalCount event(s)</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">When</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Entity</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Items)
+    {
+        <tr>
+            <td>@e.Id</td>
+            <td>@Display.Date(e.OccurredAt)</td>
+            <td><code>@e.EventType</code></td>
+            <td>@(e.ActorRole ?? "—")<br /><small class="muted">@e.ActorId</small></td>
+            <td>@e.EntityType<br /><small class="muted">@e.EntityId</small></td>
+            <td><small><code>@e.Details</code></small></td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @for (var i = Math.Max(1, Model.Page - 5); i <= Math.Min(totalPages, Model.Page + 5); i++)
+        {
+            <a asp-action="Audit" asp-route-Page="@i" asp-route-EventType="@q.EventType" asp-route-EntityType="@q.EntityType" asp-route-ActorId="@q.ActorId"
+               aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+        }
+    </nav>
+}

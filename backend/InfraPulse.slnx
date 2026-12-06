@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InfraPulse.Domain/InfraPulse.Domain.csproj" />
+    <Project Path="src/InfraPulse.Application/InfraPulse.Application.csproj" />
+    <Project Path="src/InfraPulse.Infrastructure/InfraPulse.Infrastructure.csproj" />
+    <Project Path="src/InfraPulse.Api/InfraPulse.Api.csproj" />
+    <Project Path="src/InfraPulse.Portal/InfraPulse.Portal.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InfraPulse.UnitTests/InfraPulse.UnitTests.csproj" />
+    <Project Path="tests/InfraPulse.IntegrationTests/InfraPulse.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

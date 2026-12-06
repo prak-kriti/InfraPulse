@@ -1,0 +1,58 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{ var website = Config["Portal:WebsiteUrl"]; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · InfraPulse Operations Portal</title>
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar no-print">
+    <a class="brand" asp-controller="Home" asp-action="Index">InfraPulse <span>Operations Portal</span></a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <nav aria-label="Primary">
+            @if (!string.IsNullOrEmpty(website)) { <a href="@website">&larr; InfraPulse app</a> }
+            @if (User.IsInRole(Roles.Officer))
+            {
+                <a asp-controller="Operations" asp-action="Index">Queue</a>
+                <a asp-controller="Operations" asp-action="ReopenRequests">Reopen requests</a>
+                <a asp-controller="Reports" asp-action="Overdue">Overdue report</a>
+                <a asp-controller="Reports" asp-action="Summary">Summary report</a>
+            }
+            @if (User.IsInRole(Roles.FieldWorker))
+            {
+                <a asp-controller="Work" asp-action="Index">My assignments</a>
+            }
+            @if (User.IsInRole(Roles.Administrator))
+            {
+                <a asp-controller="Admin" asp-action="Tickets">Tickets</a>
+                <a asp-controller="Admin" asp-action="Users">Users</a>
+                <a asp-controller="Admin" asp-action="Audit">Audit trail</a>
+                <a asp-controller="Admin" asp-action="Summary">City summary</a>
+                <a asp-controller="Admin" asp-action="Fixtures">Fixture import</a>
+            }
+        </nav>
+        <form method="post" asp-controller="Account" asp-action="Logout" class="signout">
+            <a asp-controller="Profile" asp-action="Index" title="My profile">@User.Identity.Name</a>
+            <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+    }
+</header>
+<main id="main" class="container">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-ok no-print" role="status">@ok</div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-error no-print" role="alert">@err</div>
+    }
+    @RenderBody()
+</main>
+<footer class="footer no-print">Synthetic-data capstone demonstration — not a live municipal service.</footer>
+</body>
+</html>

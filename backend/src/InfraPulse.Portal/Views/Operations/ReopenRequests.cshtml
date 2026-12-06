@@ -1,0 +1,22 @@
+@model IReadOnlyList<ReopenRequestDto>
+@{
+    ViewData["Title"] = "Reopen requests";
+}
+<h1>Pending reopening requests</h1>
+@if (Model.Count == 0) { <p class="muted">There are no pending requests.</p> }
+@foreach (var r in Model)
+{
+    <article class="card">
+        <h2><a asp-action="Details" asp-route-id="@r.ComplaintId">@r.ComplaintNumber</a></h2>
+        <p class="muted">Requested @Display.Date(r.CreatedAt)</p>
+        <p class="pre">@r.Reason</p>
+        <form method="post" asp-action="Decide" class="stack">
+            <input type="hidden" name="requestId" value="@r.Id" />
+            <label>Decision note (required when declining) <input name="note" maxlength="500" /></label>
+            <div class="row">
+                <button class="btn" type="submit" name="approve" value="true">Approve &amp; reopen</button>
+                <button class="btn btn-ghost" type="submit" name="approve" value="false">Decline</button>
+            </div>
+        </form>
+    </article>
+}

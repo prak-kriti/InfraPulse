@@ -1,0 +1,86 @@
+{
+  // InfraPulse synthetic demo fixture pack. ALL data is fabricated.
+  // Emails use the reserved ".example" TLD (RFC 2606); people and complaints are invented. Wards are real Lucknow
+  // localities (public place names, approximate centroids) used only to make the demo map realistic.
+  // Phone numbers use the "+91 5XXXX XXXXX" range, which is outside India's mobile numbering (6-9) and reaches no one.
+  "packId": "infrapulse-demo-lucknow-v2",
+  "synthetic": true,
+  "departments": [
+    { "code": "ROADS", "name": "Roads & Footpaths" },
+    { "code": "WATER", "name": "Water Supply & Drainage" },
+    { "code": "SANIT", "name": "Sanitation & Waste" },
+    { "code": "LIGHT", "name": "Street Lighting & Electrical" }
+  ],
+  "wards": [
+    { "code": "W01", "name": "Ward 1 – Hazratganj", "lat": 26.8500, "lng": 80.9470 },
+    { "code": "W02", "name": "Ward 2 – Aminabad", "lat": 26.8460, "lng": 80.9250 },
+    { "code": "W03", "name": "Ward 3 – Gomti Nagar", "lat": 26.8560, "lng": 81.0050 },
+    { "code": "W04", "name": "Ward 4 – Charbagh", "lat": 26.8320, "lng": 80.9220 },
+    { "code": "W05", "name": "Ward 5 – Aliganj", "lat": 26.8930, "lng": 80.9420 },
+    { "code": "W06", "name": "Ward 6 – Indira Nagar", "lat": 26.8720, "lng": 80.9960 },
+    { "code": "W07", "name": "Ward 7 – Alambagh", "lat": 26.8150, "lng": 80.9050 },
+    { "code": "W08", "name": "Ward 8 – Chowk", "lat": 26.8690, "lng": 80.9120 },
+    { "code": "W09", "name": "Ward 9 – Mahanagar", "lat": 26.8730, "lng": 80.9600 },
+    { "code": "W10", "name": "Ward 10 – Jankipuram", "lat": 26.9300, "lng": 80.9420 }
+  ],
+  "categories": [
+    { "name": "Pothole", "department": "ROADS", "defaultPriority": "High" },
+    { "name": "Damaged footpath", "department": "ROADS", "defaultPriority": "Medium" },
+    { "name": "Water leakage", "department": "WATER", "defaultPriority": "High" },
+    { "name": "Blocked drain", "department": "WATER", "defaultPriority": "Medium" },
+    { "name": "Garbage not collected", "department": "SANIT", "defaultPriority": "Medium" },
+    { "name": "Illegal dumping", "department": "SANIT", "defaultPriority": "Low" },
+    { "name": "Streetlight not working", "department": "LIGHT", "defaultPriority": "Medium" },
+    { "name": "Exposed electrical wiring", "department": "LIGHT", "defaultPriority": "Critical" }
+  ],
+  "policies": [
+    { "priority": "Critical", "hours": 24 },
+    { "priority": "High", "hours": 72 },
+    { "priority": "Medium", "hours": 168 },
+    { "priority": "Low", "hours": 336 }
+  ],
+  "users": [
+    { "fullName": "Officer Rhea Roads", "email": "officer.roads@infrapulse.example", "role": "Officer", "department": "ROADS" },
+    { "fullName": "Officer Wasim Water", "email": "officer.water@infrapulse.example", "role": "Officer", "department": "WATER" },
+    { "fullName": "Officer Sana Sanitation", "email": "officer.sanit@infrapulse.example", "role": "Officer", "department": "SANIT" },
+    { "fullName": "Officer Leo Lighting", "email": "officer.light@infrapulse.example", "role": "Officer", "department": "LIGHT" },
+
+    { "fullName": "Worker Arjun Asphalt", "email": "worker.roads1@infrapulse.example", "role": "FieldWorker", "department": "ROADS" },
+    { "fullName": "Worker Bina Builder", "email": "worker.roads2@infrapulse.example", "role": "FieldWorker", "department": "ROADS" },
+    { "fullName": "Worker Pavan Pipes", "email": "worker.water1@infrapulse.example", "role": "FieldWorker", "department": "WATER" },
+    { "fullName": "Worker Kiran Clean", "email": "worker.sanit1@infrapulse.example", "role": "FieldWorker", "department": "SANIT" },
+    { "fullName": "Worker Divya Volt", "email": "worker.light1@infrapulse.example", "role": "FieldWorker", "department": "LIGHT" },
+
+    { "fullName": "Citizen Asha Demo", "email": "citizen1@infrapulse.example", "role": "Citizen", "phone": "+91 50000 00101" },
+    { "fullName": "Citizen Ravi Sample", "email": "citizen2@infrapulse.example", "role": "Citizen", "phone": "+91 50000 00102" },
+    { "fullName": "Citizen Meera Test", "email": "citizen3@infrapulse.example", "role": "Citizen", "phone": "+91 50000 00103" }
+  ],
+  "complaints": [
+    { "citizen": "citizen1@infrapulse.example", "title": "Deep pothole near Hazratganj bus stop", "description": "A large pothole has formed in the left lane just before the bus stop. Two-wheelers are swerving to avoid it.", "category": "Pothole", "ward": "W01", "lat": 26.8495, "lng": 80.9481, "address": "Hazratganj Main Rd, near stop 4", "daysAgo": 1, "stage": "submitted" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Broken footpath slabs outside market", "description": "Several footpath slabs are cracked and raised, creating a trip hazard for pedestrians.", "category": "Damaged footpath", "ward": "W02", "lat": 26.8457, "lng": 80.9245, "address": "Aminabad Market Lane 2", "daysAgo": 3, "stage": "verified", "priority": "Medium" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Pothole cluster on Charbagh Station Road", "description": "Multiple potholes along a 50 metre stretch near the railway crossing. Water collects after rain.", "category": "Pothole", "ward": "W04", "lat": 26.8318, "lng": 80.9211, "address": "Charbagh Station Road, near level crossing", "daysAgo": 6, "stage": "assigned", "priority": "High", "worker": "worker.roads1@infrapulse.example", "handlingOfficer": "officer.roads@infrapulse.example", "call": "Answered" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Road surface collapsed near school gate", "description": "Part of the road surface has sunk near the school gate. Children cross here every morning.", "category": "Pothole", "ward": "W05", "lat": 26.8935, "lng": 80.9412, "address": "Aliganj Sector B School Rd", "daysAgo": 9, "stage": "in_progress", "priority": "Critical", "worker": "worker.roads2@infrapulse.example", "handlingOfficer": "officer.roads@infrapulse.example", "call": "NoAnswer" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Footpath blocked by debris", "description": "Construction debris has been left on the footpath for a week, forcing people onto the road.", "category": "Damaged footpath", "ward": "W06", "lat": 26.8716, "lng": 80.9955, "address": "Indira Nagar Cross 3", "daysAgo": 12, "stage": "pending_review", "priority": "Medium", "worker": "worker.roads1@infrapulse.example" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Pothole repaired but uneven", "description": "Pothole on Gomti Nagar Vibhuti Khand road near the temple causing vehicles to brake suddenly.", "category": "Pothole", "ward": "W03", "lat": 26.8558, "lng": 81.0061, "address": "Vibhuti Khand Rd", "daysAgo": 5, "stage": "resolved", "priority": "High", "worker": "worker.roads2@infrapulse.example" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Duplicate pothole report", "description": "Same pothole as reported earlier by a neighbour near Hazratganj bus stop.", "category": "Pothole", "ward": "W01", "lat": 26.8497, "lng": 80.9479, "address": "Hazratganj Main Rd", "daysAgo": 2, "stage": "rejected" },
+
+    { "citizen": "citizen2@infrapulse.example", "title": "Water main leaking onto road", "description": "Clean water has been gushing from a crack in the pipe at the junction since last night.", "category": "Water leakage", "ward": "W02", "lat": 26.8471, "lng": 80.9262, "address": "Aminabad Market junction", "daysAgo": 5, "stage": "assigned", "priority": "Critical", "worker": "worker.water1@infrapulse.example", "handlingOfficer": "officer.water@infrapulse.example", "call": "CallbackRequested" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Blocked storm drain causing flooding", "description": "The storm drain is choked with plastic and silt; the street floods after even light rain.", "category": "Blocked drain", "ward": "W03", "lat": 26.8571, "lng": 81.0044, "address": "Gomti Nagar 5th Cross", "daysAgo": 15, "stage": "in_progress", "priority": "High", "worker": "worker.water1@infrapulse.example" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Leaking valve near park entrance", "description": "A valve chamber near the park entrance is leaking continuously.", "category": "Water leakage", "ward": "W05", "lat": 26.8927, "lng": 80.9431, "address": "Aliganj entrance", "daysAgo": 25, "stage": "resolved", "priority": "High", "worker": "worker.water1@infrapulse.example" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Drain overflow returned after repair", "description": "Drain overflow on Charbagh Station Road reappeared within days of the repair.", "category": "Blocked drain", "ward": "W04", "lat": 26.8327, "lng": 80.9228, "address": "Charbagh Station Road east", "daysAgo": 30, "stage": "reopened", "priority": "Medium", "worker": "worker.water1@infrapulse.example" },
+
+    { "citizen": "citizen3@infrapulse.example", "title": "Garbage not collected for four days", "description": "Household waste bins on our lane have not been cleared for four days and are overflowing.", "category": "Garbage not collected", "ward": "W06", "lat": 26.8726, "lng": 80.9971, "address": "Indira Nagar Lane 7", "daysAgo": 4, "stage": "verified", "priority": "Medium", "handlingOfficer": "officer.sanit@infrapulse.example" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Construction waste dumped in open plot", "description": "Truckloads of construction waste dumped overnight in the open plot behind the community hall.", "category": "Illegal dumping", "ward": "W01", "lat": 26.8512, "lng": 80.9458, "address": "Behind Hazratganj community hall", "daysAgo": 18, "stage": "pending_review", "priority": "Low", "worker": "worker.sanit1@infrapulse.example" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Overflowing community bin", "description": "The large community bin near Aminabad market is overflowing and attracting stray animals.", "category": "Garbage not collected", "ward": "W02", "lat": 26.8449, "lng": 80.9238, "address": "Aminabad Market east gate", "daysAgo": 40, "stage": "resolved", "priority": "Medium", "worker": "worker.sanit1@infrapulse.example" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Waste burning near playground", "description": "Someone is burning collected waste next to the children's playground most evenings.", "category": "Illegal dumping", "ward": "W05", "lat": 26.8942, "lng": 80.9403, "address": "Aliganj playground", "daysAgo": 2, "stage": "submitted" },
+
+    { "citizen": "citizen1@infrapulse.example", "title": "Three streetlights out on Indira Nagar Ring Road", "description": "Three consecutive streetlights have been off for a week, the road is completely dark at night.", "category": "Streetlight not working", "ward": "W06", "lat": 26.8709, "lng": 80.9948, "address": "Indira Nagar Ring Road poles 12-14", "daysAgo": 10, "stage": "assigned", "priority": "Medium", "worker": "worker.light1@infrapulse.example" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Exposed wires at junction box", "description": "The junction box cover is missing and live wires are exposed at child height.", "category": "Exposed electrical wiring", "ward": "W04", "lat": 26.8309, "lng": 80.9203, "address": "Charbagh Station Road junction box", "daysAgo": 4, "stage": "in_progress", "priority": "Critical", "worker": "worker.light1@infrapulse.example", "handlingOfficer": "officer.light@infrapulse.example", "call": "Answered" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Flickering streetlight near clinic", "description": "The streetlight outside the clinic flickers constantly.", "category": "Streetlight not working", "ward": "W03", "lat": 26.8549, "lng": 81.0072, "address": "Gomti Nagar clinic", "daysAgo": 60, "stage": "resolved", "priority": "Low", "worker": "worker.light1@infrapulse.example" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Streetlight on during daytime", "description": "The streetlight at the Gomti riverfront walkway stays on all day.", "category": "Streetlight not working", "ward": "W01", "lat": 26.8488, "lng": 80.9492, "address": "Gomti riverfront walkway, Hazratganj", "daysAgo": 1, "stage": "submitted" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Sewer line overflowing near Alambagh bus depot", "description": "Sewage has been overflowing onto the service road beside the bus depot for two days.", "category": "Blocked drain", "ward": "W07", "lat": 26.8158, "lng": 80.9061, "address": "Alambagh bus depot service road", "daysAgo": 2, "stage": "submitted" },
+    { "citizen": "citizen2@infrapulse.example", "title": "Streetlights dark in Chowk lanes", "description": "Most streetlights in the narrow lanes behind the main market have been off for a week.", "category": "Streetlight not working", "ward": "W08", "lat": 26.8697, "lng": 80.9113, "address": "Chowk, lanes behind main market", "daysAgo": 3, "stage": "verified", "priority": "Medium" },
+    { "citizen": "citizen3@infrapulse.example", "title": "Garbage pile at Mahanagar crossing", "description": "A large garbage pile has built up at the crossing and is spilling onto the road.", "category": "Garbage not collected", "ward": "W09", "lat": 26.8724, "lng": 80.9611, "address": "Mahanagar crossing", "daysAgo": 1, "stage": "submitted" },
+    { "citizen": "citizen1@infrapulse.example", "title": "Broken road edge near Jankipuram park", "description": "The road edge has broken away along the park boundary, leaving a sharp drop.", "category": "Damaged footpath", "ward": "W10", "lat": 26.9306, "lng": 80.9428, "address": "Jankipuram Sector F park road", "daysAgo": 4, "stage": "verified", "priority": "Medium", "handlingOfficer": "officer.roads@infrapulse.example" }
+  ]
+}

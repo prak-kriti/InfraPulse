@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Fixture import";
+    var enabled = (bool)ViewData["Enabled"]!;
+}
+<h1>Synthetic fixture import</h1>
+<section class="card narrow">
+    @if (!enabled)
+    {
+        <p>Fixture import is <strong>disabled</strong> in this environment (<code>Fixtures:ImportEnabled</code>).</p>
+    }
+    else
+    {
+        <p>Imports an approved synthetic fixture pack. Packs must declare <code>"synthetic": true</code> and every user email
+            must use a reserved <code>.example</code> or <code>.test</code> domain. Complaints are driven through the real lifecycle rules.
+            Existing records are skipped, so importing twice is safe.</p>
+        <form method="post" enctype="multipart/form-data" asp-action="Fixtures" class="stack">
+            <label>Fixture pack (.json) <input type="file" name="pack" accept=".json,application/json" required /></label>
+            <label>Password for imported users <input type="password" name="userPassword" autocomplete="new-password" required minlength="10" /></label>
+            <button class="btn" type="submit">Import</button>
+        </form>
+    }
+</section>

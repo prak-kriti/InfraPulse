@@ -1,0 +1,37 @@
+@model AnalyticsDto
+<section class="stats">
+    <div class="stat"><strong>@Model.Total</strong><span>Total complaints</span></div>
+    <div class="stat"><strong>@Model.Open</strong><span>Open</span></div>
+    <div class="stat stat-alert"><strong>@Model.Overdue</strong><span>Overdue</span></div>
+    <div class="stat"><strong>@(Model.AverageResolutionHours?.ToString("F1") ?? "—")</strong><span>Avg. hours to resolve (6 mo)</span></div>
+</section>
+<div class="grid">
+    @foreach (var (title, items) in new[] { ("By status", Model.ByStatus), ("By priority", Model.ByPriority), ("By ward", Model.ByWard), ("By category", Model.ByCategory) })
+    {
+        <section class="card">
+            <h2>@title</h2>
+            <table class="table compact">
+                <tbody>
+                @foreach (var i in items) { <tr><th scope="row">@i.Label</th><td class="num">@i.Count</td></tr> }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>
+<section class="card">
+    <h2>Monthly trend</h2>
+    <table class="table compact">
+        <thead><tr><th scope="col">Month</th><th scope="col" class="num">Submitted</th><th scope="col" class="num">Resolved</th></tr></thead>
+        <tbody>@foreach (var t in Model.Monthly) { <tr><td>@t.Period</td><td class="num">@t.Submitted</td><td class="num">@t.Resolved</td></tr> }</tbody>
+    </table>
+</section>
+@if (Model.Workload is { } workload)
+{
+    <section class="card">
+        <h2>Field-worker workload</h2>
+        <table class="table compact">
+            <thead><tr><th scope="col">Worker</th><th scope="col" class="num">Active</th><th scope="col" class="num">Completed (30 days)</th></tr></thead>
+            <tbody>@foreach (var w in workload) { <tr><td>@w.Worker</td><td class="num">@w.Active</td><td class="num">@w.CompletedLast30Days</td></tr> }</tbody>
+        </table>
+    </section>
+}

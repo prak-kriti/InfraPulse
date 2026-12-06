@@ -1,0 +1,40 @@
+@model IReadOnlyList<WorkerAssignmentSummaryDto>
+@{
+    ViewData["Title"] = "My assignments";
+    var all = ViewData["All"] is true;
+}
+<h1>My assignments</h1>
+<p class="muted">Accept or decline new assignments, do the field work, upload before/after evidence and submit it for the officer's review.</p>
+
+<section class="stats" aria-label="Assignment summary">
+    <div class="stat"><strong>@Model.Count(a => a.Status == AssignmentStatus.Pending)</strong><span>Waiting for your answer</span></div>
+    <div class="stat"><strong>@Model.Count(a => a.Status == AssignmentStatus.Accepted)</strong><span>Accepted, not started</span></div>
+    <div class="stat"><strong>@Model.Count(a => a.Status == AssignmentStatus.InProgress)</strong><span>In progress</span></div>
+    <div class="stat stat-alert"><strong>@Model.Count(a => a.IsOverdue)</strong><span>Overdue</span></div>
+</section>
+
+<p>
+    @if (all) { <a asp-action="Index">Show active only</a> }
+    else { <a asp-action="Index" asp-route-all="true">Show all, including finished</a> }
+</p>
+
+<table class="table">
+    <caption class="muted">@Model.Count assignment(s)</caption>
+    <thead>
+    <tr><th scope="col">Complaint</th><th scope="col">Issue</th><th scope="col">Ward</th><th scope="col">Priority</th><th scope="col">Assignment</th><th scope="col">Due</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr class="@(a.IsOverdue ? "row-overdue" : "")">
+            <td><a asp-action="Details" asp-route-id="@a.AssignmentId">@a.ComplaintNumber</a><br /><small class="muted">assigned @Display.Date(a.AssignedAt)</small></td>
+            <td>@a.Title<br /><small class="muted">@a.Category</small></td>
+            <td>@a.Ward</td>
+            <td>@if (a.Priority is not null) { <span class="badge @Display.PriorityClass(a.Priority)">@a.Priority</span> }</td>
+            <td><span class="badge @(a.Status == AssignmentStatus.Pending ? "b-warn" : "b-info")">@Display.Label(a.Status)</span></td>
+            <td>@Display.Date(a.DueAt) @if (a.IsOverdue) { <strong class="danger">Overdue</strong> }</td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="6" class="muted">No assignments right now.</td></tr> }
+    </tbody>
+</table>
